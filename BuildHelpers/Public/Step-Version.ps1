@@ -43,7 +43,7 @@ function Step-Version {
 
         # Version section to step
         [Parameter(Position=1)]
-        [ValidateSet("Major", "Minor", "Build","Patch")]
+        [ValidateSet("Major", "Minor", "Build", "Patch", "Revision")]
         [Alias("Type")]
         [string]
         $By = "Patch"
@@ -54,6 +54,7 @@ function Step-Version {
         $major = $Version.Major
         $minor = $Version.Minor
         $build = $Version.Build
+        $revision = $Version.Revision
 
         switch ($By) {
             "Major" { $major++
@@ -63,8 +64,12 @@ function Step-Version {
             "Minor" { $minor++
                     $build = 0
                     break }
-            Default { $build++
+            default { $build++
                     break }
+            "Revision" { 
+                    if ($revision -lt 0) { $revision = 1 } else { $revision++ }
+                    Write-Output (New-Object Version -ArgumentList $major, $minor, $build, $revision).ToString()
+                    return }
         }
 
         Write-Output (New-Object Version -ArgumentList $major, $minor, $build).ToString()
